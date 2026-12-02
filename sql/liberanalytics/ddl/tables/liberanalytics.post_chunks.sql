@@ -1,26 +1,23 @@
-CREATE TABLE liberanalytics.post_chunks
-(
-    post_chunk_id BIGINT GENERATED ALWAYS AS IDENTITY,
-    post_name VARCHAR(32) NOT NULL,
-    chunk_index INTEGER NOT NULL,
-    chunk_text TEXT NOT NULL,
-    embedding VECTOR(1536) NOT NULL,
+-- Table: liberanalytics.post_chunks
 
-    CONSTRAINT post_chunks_pk
-        PRIMARY KEY (post_chunk_id),
+DROP TABLE IF EXISTS liberanalytics.post_chunks;
 
-    CONSTRAINT post_chunks_post_name_fkey
+CREATE TABLE liberanalytics.post_chunks (
+    post_name        text         NOT NULL,
+    chunk_no         integer      NOT NULL,
+    chunk_name       text         NOT NULL,
+    chunk            text         NOT NULL,
+    embedding_model  text         NOT NULL,
+    embedding        vector(1536) NOT NULL,
+
+    CONSTRAINT pk_post_chunks
+        PRIMARY KEY (post_name, chunk_no),
+
+    CONSTRAINT fk_post_chunks_posts
         FOREIGN KEY (post_name)
         REFERENCES liberanalytics.posts (post_name)
-        ON UPDATE CASCADE
         ON DELETE CASCADE,
 
-    CONSTRAINT post_chunks_post_chunk_uk
-        UNIQUE (post_name, chunk_index),
-
-    CONSTRAINT post_chunks_chunk_index_ck
-        CHECK (chunk_index >= 0),
-
-    CONSTRAINT post_chunks_chunk_text_ck
-        CHECK (length(btrim(chunk_text)) > 0)
+    CONSTRAINT ck_post_chunks_chunk_no
+        CHECK (chunk_no > 0)
 );
