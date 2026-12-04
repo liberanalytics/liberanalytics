@@ -1,0 +1,44 @@
+[
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 1,
+        "chunk_name": "Introduction",
+        "chunk": "Building an atomic PostgreSQL database rollout with Bash and psql\nA lightweight approach to orchestrating an atomic PostgreSQL database rollout with Bash and psql.\nDeploying a database can seem like a daunting task that turns into a trial-and-error ritual: run SQL script(s) to create database schema objects — tables, foreign keys, indexes, functions, and stored procedures. Then hope that script_01.sql, script_02.sql, and so on are in the appropriate sequence to create prerequisite objects before the objects that depend on them."
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 2,
+        "chunk_name": "Requirements",
+        "chunk": "Requirements\nBefore the deployment scripts can run, the deployment client must be able to reach PostgreSQL and authenticate against the databases used during the rollout. Because the process initially connects to the postgres maintenance database in order to drop and recreate liberanalytics, pg_hba.conf must permit the deployment role to connect to both postgres and liberanalytics. Network access, PostgreSQL host-based authentication, and role privileges therefore form the bootstrap requirements for the deployment process."
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 3,
+        "chunk_name": "Bash Orchestration Script",
+        "chunk": "Bash Orchestration Script\nWe will use a Bash script to help orchestrate the database rollout. The script shown below manages several important parts of the deployment process: it defines the psql connection parameters as variables, executes the SQL driver script within an if/then control structure, and reports the result of that execution. On success, the script returns a clear completion message. On failure, it captures and displays the exact psql exit code before terminating with that same code."
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 4,
+        "chunk_name": "SQL Driver Script",
+        "chunk": "SQL Driver Script\nThe SQL driver script is where the real database work is defined. It is designed with idempotent behavior where practical and manages several critical deployment components:"
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 5,
+        "chunk_name": "Understanding the SQL Driver Script",
+        "chunk": "Understanding the SQL Driver Script\nOnce the transaction has been opened with the BEGIN; statement, the individual .sql scripts are executed through the psql include-relative \\ir meta-command, beginning with schema creation, followed by tables, and ending with functions. During this phase, the execution order of the scripts is critical. For example, if a table contains a foreign-key reference, the referenced table must be created before the table containing the foreign-key definition. If the sequence is incorrect, PostgreSQL raises an error and the transaction enters an aborted state, causing the statements executed within the BEGIN; block to be rolled back."
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 6,
+        "chunk_name": "Failed Versus Successful Deployment Example",
+        "chunk": "Failed Versus Successful Deployment Example\nDuring a test rollout, a missing comma in a seed-data script caused PostgreSQL to raise a syntax error. Because ON_ERROR_STOP was enabled, psql terminated execution and returned a non-zero exit code. The Bash orchestration layer captured that result and surfaced a concise deployment-level failure message shown below as \"Deployment failed. psql exit code: 3\", while preserving the underlying PostgreSQL diagnostic."
+    },
+    {
+        "post_name": "postgresdeploy",
+        "chunk_no": 7,
+        "chunk_name": "Deployment Lessons and Final Considerations",
+        "chunk": "Deployment Lessons and Final Considerations\nA stable production database deployment should be managed as an all-or-nothing atomic operation where possible. Deployments should also be idempotent where practical so repeated executions are easier to manage, particularly after a failure. Using a Bash shell script can simplify connection handling, deployment flow, and SQL script sequencing while also providing diagnostics beyond the database engine and client messages."
+    }
+]
