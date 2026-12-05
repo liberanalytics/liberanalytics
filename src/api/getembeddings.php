@@ -1,0 +1,52 @@
+<?php
+
+/*
+ * Retrieve vector embeddings for sample post chunks using the
+ * OpenAI embeddings API.
+ *
+ * Validate the response structure and vector data before
+ * transforming the data for persistence in PostgreSQL.
+ */
+
+    require_once(dirname(__DIR__, 2) . "/" . 'vendor/autoload.php');
+
+    use classes\LaConfig;
+    use classes\LaData;
+    use enums\CrudOperation;
+    use enums\CrudType;
+    use enums\CrudResultsetType;
+    use enums\CrudFetchStyle;
+
+    $laConfig = new LaConfig();
+    $laData = new LaData();    
+
+    // Verify a post name was supplied.
+    $postName = trim($argv[1] ?? '');
+    if ($postName === '') {
+        echo "Post name is required." . PHP_EOL;
+        exit(1);
+    }
+
+    // Validate the post name is in the post name domain membership.
+    $post = $laData->crudData(
+        CrudOperation::GETPOSTS,
+        CrudType::CRUDREAD,
+        CrudResultsetType::RESULTSET_ROWS,
+        CrudFetchStyle::FETCHSTYLE_ASSOC,
+        ['post_name' => $postName]						
+    )[0] ?? null;
+    if (!$post) {
+        echo "Invalid post name.";
+        exit(1);
+    }
+
+    // Retrieve the post name from the CLI arguments and construct
+    // the path to its source JSON file and verify the file exists.    
+    $vectorJSONDir = __DIR__ . '/../../sql/liberanalytics/dml/seed/vectorchunks';
+    $vectorJSONFile = $vectorJSONDir . '/' . $post['post_name'] . '.json';
+    if (!is_file($vectorJSONFile)) {
+        echo "Source JSON file does not exist." . PHP_EOL;
+        exit(1);
+    }
+
+?>
