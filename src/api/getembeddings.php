@@ -1,12 +1,12 @@
 <?php
 
-/*
- * Retrieve vector embeddings for sample post chunks using the
- * OpenAI embeddings API.
- *
- * Validate the response structure and vector data before
- * transforming the data for persistence in PostgreSQL.
- */
+    /*
+    * Retrieve vector embeddings for sample post chunks using the
+    * OpenAI embeddings API.
+    *
+    * Validate the response structure and vector data before
+    * transforming the data for persistence in PostgreSQL.
+    */
 
     require_once(dirname(__DIR__, 2) . "/" . 'vendor/autoload.php');
 
@@ -48,5 +48,21 @@
         echo "Source JSON file does not exist." . PHP_EOL;
         exit(1);
     }
+
+    // Extract and decode the source chunk JSON data; validate that
+    // the resulting value is a nonempty array list, exiting if
+    // validation fails.
+    $vectorData = json_decode(
+        file_get_contents($vectorJSONFile),
+        true,
+        512,
+        JSON_THROW_ON_ERROR
+    );
+    if (!is_array($vectorData) ||
+        !array_is_list($vectorData) ||
+        empty($vectorData)) {
+        echo "Invalid source chunk data." . PHP_EOL;
+        exit(1);
+    }    
 
 ?>
