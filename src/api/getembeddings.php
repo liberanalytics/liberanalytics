@@ -79,4 +79,23 @@
         JSON_THROW_ON_ERROR
     );
 
+    // Configure the PHP cURL request to https://api.openai.com/v1/embeddings; define the
+    // headers and post field data.    
+    $apiKey = trim(file_get_contents(getenv('OPENAI_API_KEY')));
+    $ch = curl_init('https://api.openai.com/v1/embeddings');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $apiKey,
+            'Content-Type: application/json'
+        ],
+        CURLOPT_POSTFIELDS     => $requestJSON
+    ]);
+
+
+    $responseJSON = curl_exec($ch);    
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+
 ?>
