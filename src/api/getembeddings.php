@@ -49,15 +49,16 @@
         exit(1);
     }
 
-    // Extract and decode the source chunk JSON data; validate that
-    // the resulting value is a nonempty array list, exiting if
-    // validation fails.
+   try {
+    // Extract and deserialize the source chunk JSON data.
     $vectorData = json_decode(
         file_get_contents($vectorJSONFile),
         true,
         512,
         JSON_THROW_ON_ERROR
     );
+
+    // Validate that the resulting value is a nonempty array list.
     if (!is_array($vectorData) ||
         !array_is_list($vectorData) ||
         empty($vectorData)) {
@@ -65,19 +66,25 @@
         exit(1);
     }
 
-    // Define the cURL request payload parameters and encode the
-    // resulting array as JSON, throwing a JsonException if
-    // encoding fails.
+    // Define the embedding API request payload.
     $requestData = [
         'model'           => 'text-embedding-3-small',
         'dimensions'      => 1536,
         'encoding_format' => 'float',
         'input'           => array_column($vectorData, 'chunk')
     ];
+
+    // Serialize the request payload as JSON.
     $requestJSON = json_encode(
         $requestData,
         JSON_THROW_ON_ERROR
     );
+
+    } catch (JsonException $e) {
+        echo "Embedding request preparation failed: " .
+            $e->getMessage() . PHP_EOL;
+        exit(1);
+    }
 
     // Configure the PHP cURL request to https://api.openai.com/v1/embeddings; define the
     // headers and post field data.    
@@ -93,9 +100,35 @@
         CURLOPT_POSTFIELDS     => $requestJSON
     ]);
 
-
+    // Execute the curl request.
     $responseJSON = curl_exec($ch);    
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $curlError = curl_error($ch);
+
+    // Handle cURL transport failures. 
+    if ($responseJSON === false) {
+        echo "cURL error: " . $curlError . PHP_EOL;
+        exit(1);
+    }
+
+    // Handle unsuccessful HTTP responses.
+    if ($httpCode !== 200) {
+        echo "HTTP error: " . $httpCode . PHP_EOL;
+        echo $responseJSON . PHP_EOL;
+        exit(1);
+    }
+
+    // Deserialize the JSON response into an associative PHP array.
+    try {
+        $responseData = json_decode(
+            $responseJSON,
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+    } catch (JsonException $e) {
+        echo "JSON deserialization error: " . $e->getMessage() . PHP_EOL;
+        exit(1);
+    }  
 
 ?>
