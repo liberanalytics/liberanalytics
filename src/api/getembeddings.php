@@ -63,6 +63,20 @@
         empty($vectorData)) {
         echo "Invalid source chunk data." . PHP_EOL;
         exit(1);
-    }    
+    }
+
+    // Define the cURL request payload parameters and encode the
+    // resulting array as JSON, throwing a JsonException if
+    // encoding fails.
+    $requestData = [
+        'model'           => 'text-embedding-3-small',
+        'dimensions'      => 1536,
+        'encoding_format' => 'float',
+        'input'           => array_column($vectorData, 'chunk')
+    ];
+    $requestJSON = json_encode(
+        $requestData,
+        JSON_THROW_ON_ERROR
+    );
 
 ?>
