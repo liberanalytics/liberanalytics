@@ -140,6 +140,18 @@
         count($responseData['data']) !== count($requestData['input'])) {
         echo "Invalid embedding API response structure." . PHP_EOL;
         exit(1);
-    }    
+    }
+
+    // Retrieve & store the model and embedding from the API response.
+    foreach($responseData['data'] as $chunk)
+    {        
+        $embeddingModel = $responseData['model'];
+        $chunkIndex = $chunk['index'];
+        $chunkEmbedding = $chunk['embedding'];
+        $vectorData[$chunkIndex]['embedding_model '] = $embeddingModel;
+        $vectorData[$chunkIndex]['embedding'] = $chunkEmbedding;
+    }
+
+    $a = 1;
 
 ?>
