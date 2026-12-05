@@ -129,6 +129,17 @@
     } catch (JsonException $e) {
         echo "JSON deserialization error: " . $e->getMessage() . PHP_EOL;
         exit(1);
-    }  
+    }
+    
+    // Validate that the deserialized data returned in the API response
+    // is of structural and data integrity requirements.
+    if (!is_array($responseData) ||
+        ($responseData['model'] ?? null) !== $requestData['model'] ||
+        !is_array($responseData['data'] ?? null) ||
+        !array_is_list($responseData['data']) ||
+        count($responseData['data']) !== count($requestData['input'])) {
+        echo "Invalid embedding API response structure." . PHP_EOL;
+        exit(1);
+    }    
 
 ?>
