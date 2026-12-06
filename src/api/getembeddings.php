@@ -41,10 +41,10 @@
     }
 
     // Retrieve the post name from the CLI arguments and construct
-    // the path to its source JSON file and verify the file exists.    
-    $vectorJSONDir = __DIR__ . '/../../sql/liberanalytics/dml/seed/vectorchunks';
-    $vectorJSONFile = $vectorJSONDir . '/' . $post['post_name'] . '.json';
-    if (!is_file($vectorJSONFile)) {
+    // the path to its chunks JSON file and verify the file exists.    
+    $vectorChunksDir = __DIR__ . '/../../sql/liberanalytics/dml/seed/vectorchunks';
+    $vectorChunksFile = $vectorChunksDir . '/' . $post['post_name'] . '.json';
+    if (!is_file($vectorChunksFile)) {
         echo "Source JSON file does not exist." . PHP_EOL;
         exit(1);
     }
@@ -52,7 +52,7 @@
    try {
     // Extract and deserialize the source chunk JSON data.
     $vectorData = json_decode(
-        file_get_contents($vectorJSONFile),
+        file_get_contents($vectorChunksFile),
         true,
         512,
         JSON_THROW_ON_ERROR
