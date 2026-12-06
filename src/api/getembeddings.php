@@ -148,10 +148,34 @@
         $embeddingModel = $responseData['model'];
         $chunkIndex = $chunk['index'];
         $chunkEmbedding = $chunk['embedding'];
-        $vectorData[$chunkIndex]['embedding_model '] = $embeddingModel;
+        $vectorData[$chunkIndex]['embedding_model'] = $embeddingModel;
         $vectorData[$chunkIndex]['embedding'] = $chunkEmbedding;
     }
 
-    $a = 1;
+    // Serialize and persist the enriched vector data as a json file.
+    $vectorEmbeddingFile = __DIR__ .
+        '/../../sql/liberanalytics/dml/seed/vectorembeddings/' .
+        $postName . '.json';
+
+    try {
+        $vectorJSON = json_encode(
+            $vectorData,
+            JSON_PRETTY_PRINT |
+            JSON_UNESCAPED_UNICODE |
+            JSON_UNESCAPED_SLASHES |
+            JSON_THROW_ON_ERROR
+        );
+    } catch (JsonException $e) {
+        echo "Embedding serialization error: " .
+            $e->getMessage() . PHP_EOL;
+        exit(1);
+    }
+
+    if (file_put_contents($vectorEmbeddingFile, $vectorJSON . PHP_EOL) === false) {
+        echo "Unable to write enriched embedding data." . PHP_EOL;
+        exit(1);
+    }
+
+    echo "Generated: " . $vectorEmbeddingFile . PHP_EOL;
 
 ?>
