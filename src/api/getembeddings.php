@@ -49,38 +49,40 @@
         exit(1);
     }
 
-   try {
-    // Extract and deserialize the source chunk JSON data.
-    $vectorData = json_decode(
-        file_get_contents($vectorChunksFile),
-        true,
-        512,
-        JSON_THROW_ON_ERROR
-    );
+   try 
+   {
+        // Extract and deserialize the source chunk JSON data.
+        $vectorData = json_decode(
+            file_get_contents($vectorChunksFile),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
 
-    // Validate that the resulting value is a nonempty array list.
-    if (!is_array($vectorData) ||
-        !array_is_list($vectorData) ||
-        empty($vectorData)) {
-        echo "Invalid source chunk data." . PHP_EOL;
-        exit(1);
-    }
+        // Validate that the resulting value is a nonempty array list.
+        if (!is_array($vectorData) ||
+            !array_is_list($vectorData) ||
+            empty($vectorData)) {
+            echo "Invalid source chunk data." . PHP_EOL;
+            exit(1);
+        }
 
-    // Define the embedding API request payload.
-    $requestData = [
-        'model'           => 'text-embedding-3-small',
-        'dimensions'      => 1536,
-        'encoding_format' => 'float',
-        'input'           => array_column($vectorData, 'chunk')
-    ];
+        // Define the embedding API request payload.
+        $requestData = [
+            'model'           => 'text-embedding-3-small',
+            'dimensions'      => 1536,
+            'encoding_format' => 'float',
+            'input'           => array_column($vectorData, 'chunk')
+        ];
 
-    // Serialize the request payload as JSON.
-    $requestJSON = json_encode(
-        $requestData,
-        JSON_THROW_ON_ERROR
-    );
+        // Serialize the request payload as JSON.
+        $requestJSON = json_encode(
+            $requestData,
+            JSON_THROW_ON_ERROR
+        );
 
-    } catch (JsonException $e) {
+    } 
+    catch (JsonException $e) {
         echo "Embedding request preparation failed: " .
             $e->getMessage() . PHP_EOL;
         exit(1);

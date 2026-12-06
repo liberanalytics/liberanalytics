@@ -39,31 +39,27 @@
     if (!is_file($vectorEmbeddingsFile)) {
         echo "Source JSON file does not exist." . PHP_EOL;
         exit(1);
-    }    
+    }
 
-    $vectorDMLFile = __DIR__ .
-        '/../../sql/liberanalytics/dml/seed/vectordml/' .
-        $postName . '.sql';
-
-    try {
-        $vectorArray = json_encode(
-            $vectorData,
-            JSON_PRETTY_PRINT |
-            JSON_UNESCAPED_UNICODE |
-            JSON_UNESCAPED_SLASHES |
+    try 
+    {
+        $vectorEmbeddingsArray = json_decode(
+            file_get_contents($vectorEmbeddingsFile),
+            true,
+            512,
             JSON_THROW_ON_ERROR
         );
-    } catch (JsonException $e) {
+    } 
+    catch (JsonException $e)
+    {
         echo "Embedding serialization error: " .
             $e->getMessage() . PHP_EOL;
         exit(1);
     }
 
-    if (file_put_contents($vectorEmbeddingFile, $vectorJSON . PHP_EOL) === false) {
-        echo "Unable to write enriched embedding data." . PHP_EOL;
-        exit(1);
-    }
-
-    echo "Generated: " . $vectorEmbeddingFile . PHP_EOL;
+    // Serialize as an SQL upsert stmt the vector embedding data.
+    $vectorDMLFile = __DIR__ .
+    '/../../sql/liberanalytics/dml/seed/vectordml/' .
+    $postName . '.sql';
 
 ?>
