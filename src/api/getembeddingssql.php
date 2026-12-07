@@ -57,9 +57,55 @@
         exit(1);
     }
 
+    $sqlHeader = 
+    
+    '-- Seed data: liberanalytics.post_chunks
+
+INSERT INTO liberanalytics.post_chunks
+(
+    post_name,
+    chunk_no,
+    chunk_name,
+    chunk,
+    embedding_model,
+    embedding
+)
+
+VALUES ';
+
+    $sqlStmtValues = '';
+    $sqlValues = '';
+    foreach($vectorEmbeddingsArray as $vectorEmbedding)
+    {
+        $vectorEmbeddingComponents = '[' . implode(',', $vectorEmbedding['embedding']) . ']';
+        $sqlValues = <<<SQL
+
+        (
+            '{$vectorEmbedding['post_name']}',
+            {$vectorEmbedding['chunk_no']},
+            '{$vectorEmbedding['chunk_name']}',
+            '{$vectorEmbedding['chunk']}',
+            '{$vectorEmbedding['embedding_model']}',
+            '{$vectorEmbeddingComponents}'
+        )
+        
+        SQL;
+        $sqlStmtValues .= $sqlValues;
+    }
+
+    $sqlValues .= ';';
+
+    $sqlStmt = $sqlHeader . $sqlStmtValues;
+
+    file_put_contents('/home/ariadnesr/vectorinsert_eg.txt', $sqlStmt);
+
+    
+    // printf("%s\n", $vectorEmbeddingComponents);    
+
+
     // Serialize as an SQL upsert stmt the vector embedding data.
     $vectorDMLFile = __DIR__ .
     '/../../sql/liberanalytics/dml/seed/vectordml/' .
-    $postName . '.sql';
+    $postName . '.sql'; 
 
 ?>
