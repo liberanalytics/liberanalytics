@@ -41,6 +41,7 @@ BEGIN;
     \ir ../ddl/tables/refdata.post_tags.sql
     \ir ../ddl/tables/liberanalytics.post_tags.sql
     \ir ../ddl/tables/liberanalytics.post_img.sql
+    \ir ../ddl/tables/liberanalytics.post_chunks.sql
     \ir ../ddl/tables/liberanalytics.contact.sql
 
     -- Create fxs.
@@ -91,11 +92,12 @@ BEGIN;
 
     -- Seed data insertions.
     \echo Populating seed data...
-    \ir ../dml/seed/refdata.post_categories.sql
-    \ir ../dml/seed/refdata.post_tags.sql
-    \ir ../dml/seed/liberanalytics.posts.sql
-    \ir ../dml/seed/liberanalytics.post_tags.sql
-    \ir ../dml/seed/liberanalytics.post_img.sql
+    \ir ../dml/seed/core/refdata.post_categories.sql
+    \ir ../dml/seed/core/refdata.post_tags.sql
+    \ir ../dml/seed/core/liberanalytics.posts.sql
+    \ir ../dml/seed/core/liberanalytics.post_tags.sql
+    \ir ../dml/seed/core/liberanalytics.post_img.sql
+    \ir ../dml/seed/core/liberanalytics.post_chunks.sql
 
     -- Smoke test: confirm the final seed table contains at least one row.
     DO $$
