@@ -107,7 +107,7 @@ $postMetaDesc = $laViewConverter->escAttr($post['long_desc']);
 						to AWS CloudWatch. This approach offers several advantages over storing logs on a server filesystem, including:               
 					</p>
 
-					<ul>
+					<ul class="site-list">
 						<li>Infrastructure is managed by AWS.</li>
 						<li>
 							Permissions to logs are orchestrated through AWS IAM which can greatly improve means of access
@@ -126,7 +126,7 @@ $postMetaDesc = $laViewConverter->escAttr($post['long_desc']);
 
 					<h3 class="site-font-secondary-heading">Requirements</h3>
 
-					<ul>
+					<ul class="site-list">
 						<li>PHP 8 (preferably running on Ubuntu)</li>
 						<li>PHP composer</li>
 						<li>PHP composer packages: aws/aws-sdk-php, legalthings/cloudwatch-logger</li>

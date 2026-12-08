@@ -1,0 +1,50 @@
+[
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 1,
+        "chunk_name": "Introduction",
+        "chunk": "Logging database errors and queries to Amazon Web Services CloudWatch Logs\nExemplifies a PHP way to use Amazon Web Services CloudWatch to log database errors and queries run. (Yes, PHP in 2026!).\nEver grow tired of storing logs on a server then having to manage access to the logs for individual users working in a collaborative development team? This post explores an alternative method to manage database logging by making use of the Amazon Web Services (AWS) CloudWatch Logs service. After reading this post you should have an idea of how to code PHP to send database logs to AWS CloudWatch. This approach offers several advantages over storing logs on a server filesystem, including:\n- Infrastructure is managed by AWS.\n- Permissions to logs are orchestrated through AWS IAM which can greatly improve means of access when working within a development team.\n- Can be integrated as part of an organization wide logging structure with AWS CloudWatch Logs.\n- Can use CloudWatch metric filters to create data visualizations of the log data and generate alarms from those metrics using CloudWatch Alarms."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 2,
+        "chunk_name": "Requirements",
+        "chunk": "Requirements:\n- PHP 8 (preferably running on Ubuntu)\n- PHP composer\n- PHP composer packages: aws/aws-sdk-php, legalthings/cloudwatch-logger\n- AWS: Programmatic Access\n- AWS: Key Management Service (KMS) Customer managed symmetric key\n- AWS: CloudWatch Logs - Log Groups and Streams\n- Postgresql database cluster (needs to accept TCP/IP connections)\n- Database created on Postgresql cluster"
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 3,
+        "chunk_name": "Set up Log Group and Log Streams in AWS",
+        "chunk": "Set up Log Group and Log Streams in AWS:\nFirst we need to create a log group and two log streams within the group which will store our database sql queries and errors. A log group named 'sdk' with two log streams named 'php/database/sql/' and 'php/database/errors/' have been created. After creating the log group and streams, ensure that the programmatic AWS user has the necessary AWS IAM credentials to write to the log streams which is the PutLogEvents API call. The simplest way to try out the example in this post is to attach the managed policy CloudWatchLogsFullAccess to the IAM user or group."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 4,
+        "chunk_name": "Create CloudWatch Logs / KMS / CloudWatchLogger instances in PHP",
+        "chunk": "Create CloudWatch Logs / KMS / CloudWatchLogger instances in PHP:\nUse PHP composer to install the AWS PHP SDK and logging packages - note the cloudwatch-logger package from legalthings is used here. Then create the CloudWatch Logs / KMS / CloudWatchLogger instances in the PHP program. Since the instances are essential to the rest of the program, a try / catch block with an exit statement is used in their instantiation. If unable to connect to the AWS CloudWatch Logs or KMS services, check the IaM permissions for the programmatic user."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 5,
+        "chunk_name": "Read database connection properties from encrypted configuration file",
+        "chunk": "Read database connection properties from encrypted configuration file:\nNow we will need to identify the database and user details used to connect to a PostgreSQL cluster and database. From the previous post, Connecting Python to a Postgresql database, the connection details will be read from a file storing the sensitive data in encrypted format. Then the AWS KMS key used to encrypt the data will be used to decrypt the connection details so a connection can be made to the PostgreSQL database."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 6,
+        "chunk_name": "Capture decryption errors in AWS CloudWatch Logs",
+        "chunk": "Capture decryption errors in AWS CloudWatch Logs:\nIf an error was encountered during the encryption attempt there will be a log in the AWS CloudWatch Logs log stream previously configured: php/database/errors/."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 7,
+        "chunk_name": "Connect to PostgreSQL database and capture connection errors in AWS CloudWatch Logs",
+        "chunk": "Connect to PostgreSQL database and capture connection errors in AWS CloudWatch Logs:\nFinally it is time to connect to the database. PHP's PDO data access layer is great for abstracting calls to database operations and easy to instantiate. To show the usefulness of CloudWatch logs a simulation of a failed connection attempt is run here."
+    },
+    {
+        "post_name": "phpcloudwatchlogs",
+        "chunk_no": 8,
+        "chunk_name": "What can be learned from this article",
+        "chunk": "What can be learned from this article:\nMaking use of AWS CloudWatch logs can simplify database error and query logging, especially if working collaboratively within a team which uses an AWS infrastructure. Instead of manually logging to files on a workstation's filesystem during development, the approach in this post emphasizes sending log data to CloudWatch logs where the logs can be analyzed further. AWS SDK's make logging simple when combined with a robust logging client such as the CloudWatchLogger from LegalThings."
+    }
+]
