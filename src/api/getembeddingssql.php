@@ -12,100 +12,99 @@
     $laConfig = new LaConfig();
     $laData = new LaData();    
 
-    // Verify a post name was supplied.
-    $postName = trim($argv[1] ?? '');
-    if ($postName === '') {
-        echo "Post name is required." . PHP_EOL;
-        exit(1);
-    }
-
-    // Validate the post name is in the post name domain membership.
-    $post = $laData->crudData(
+    // Retrieve the posts.
+    $posts = $laData->crudData(
         CrudOperation::GETPOSTS,
         CrudType::CRUDREAD,
         CrudResultsetType::RESULTSET_ROWS,
-        CrudFetchStyle::FETCHSTYLE_ASSOC,
-        ['post_name' => $postName]						
-    )[0] ?? null;
-    if (!$post) {
-        echo "Invalid post name.";
-        exit(1);
-    }
+        CrudFetchStyle::FETCHSTYLE_ASSOC					
+    );
 
-    // Retrieve the post name from the CLI arguments and construct
-    // the path to its vector embeddings JSON file verifying it exists.    
+    // Dir containing source chunk jsons.   
     $vectorEmbeddingsDir = __DIR__ . '/../../sql/liberanalytics/dml/seed/vectorembeddings';
-    $vectorEmbeddingsFile = $vectorEmbeddingsDir . '/' . $post['post_name'] . '.json';
-    if (!is_file($vectorEmbeddingsFile)) {
-        echo "Source JSON file does not exist." . PHP_EOL;
-        exit(1);
-    }
 
-    try 
-    {
-        $vectorEmbeddingsArray = json_decode(
-            file_get_contents($vectorEmbeddingsFile),
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
-    } 
-    catch (JsonException $e)
-    {
-        echo "Embedding serialization error: " .
-            $e->getMessage() . PHP_EOL;
-        exit(1);
-    }
+    // SQL values clause accumulator.
+    $sqlStmtValues = '';
 
+    // SQL insert header.
     $sqlHeader = 
-    
+                
     '-- Seed data: liberanalytics.post_chunks
 
-INSERT INTO liberanalytics.post_chunks
-(
-    post_name,
-    chunk_no,
-    chunk_name,
-    chunk,
-    embedding_model,
-    embedding
-)
+    INSERT INTO liberanalytics.post_chunks
+    (
+        post_name,
+        chunk_no,
+        chunk_name,
+        chunk,
+        embedding_model,
+        embedding
+    )
 
-VALUES ';
+    VALUES ';    
 
-    $sqlStmtValues = '';
-    $sqlValues = '';
-    foreach($vectorEmbeddingsArray as $vectorEmbedding)
+    // Loop through the posts.
+    foreach($posts as $post)
     {
-        $vectorEmbeddingComponents = '[' . implode(',', $vectorEmbedding['embedding']) . ']';
-        $sqlValues = <<<SQL
+        // Define the post name.
+        $postName = $post['post_name'];
 
-        (
-            '{$vectorEmbedding['post_name']}',
-            {$vectorEmbedding['chunk_no']},
-            '{$vectorEmbedding['chunk_name']}',
-            '{$vectorEmbedding['chunk']}',
-            '{$vectorEmbedding['embedding_model']}',
-            '{$vectorEmbeddingComponents}'
-        )
-        
-        SQL;
-        $sqlStmtValues .= $sqlValues;
+        // Define the enriched vector data file per post; confirm file exists
+        // before trying to deserialize for SQL insert serialization.
+        $vectorEmbeddingsFile = $vectorEmbeddingsDir . '/' . $postName . '.json';
+        if (is_file($vectorEmbeddingsFile))
+        {
+            try 
+            {
+                $vectorEmbeddingsArray = json_decode(
+                    file_get_contents($vectorEmbeddingsFile),
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+            }
+            catch (JsonException $e)
+            {
+                echo "Embedding serialization error: " .
+                    $e->getMessage() . PHP_EOL;
+                exit(1);
+            }
+
+            // Loop through ea. post's chunks accumulating 1 SQL value clause per chunk.
+            foreach($vectorEmbeddingsArray as $vectorEmbedding)
+            {
+                $vectorEmbeddingComponents = '[' . implode(',', $vectorEmbedding['embedding']) . ']';
+                $vectorChunkName = str_replace("'", "''", $vectorEmbedding['chunk_name']);
+                $vectorChunk = str_replace("'", "''", $vectorEmbedding['chunk']);
+                $sqlValues = <<<SQL
+ 
+                    (
+                        '{$vectorEmbedding['post_name']}',
+                        {$vectorEmbedding['chunk_no']},
+                        '{$vectorChunkName}',
+                        '{$vectorChunk}',
+                        '{$vectorEmbedding['embedding_model']}',
+                        '{$vectorEmbeddingComponents}'
+                    ),
+                    
+                SQL;
+                $sqlStmtValues .= $sqlValues;
+            }
+        }
     }
 
-    $sqlValues .= ';';
+    // Create the full SQL insert stmt.
+    $sqlStmt = $sqlHeader . rtrim($sqlStmtValues, ", \t\n\r") . ';' . PHP_EOL;
 
-    $sqlStmt = $sqlHeader . $sqlStmtValues;
+    // Serialize as a single SQL insert stmt the vector embedding data.
+    $sqlInsertFile = __DIR__ .
+    '/../../sql/liberanalytics/dml/seed/core/liberanalytics.post_chunks.sql';
 
-    file_put_contents('/home/ariadnesr/vectorinsert_eg.txt', $sqlStmt);
-
-    
-    // printf("%s\n", $vectorEmbeddingComponents);    
-
-
-    // Serialize as an SQL upsert stmt the vector embedding data.
-    $vectorDMLFile = __DIR__ .
-    '/../../sql/liberanalytics/dml/seed/vectordml/' .
-    $postName . '.sql'; 
+    // Store the sql serialized vector data.
+    if (file_put_contents($sqlInsertFile, $sqlStmt) === false)
+    {
+        echo "Unable to write enriched embedding data." . PHP_EOL;
+        exit(1);
+    }
 
 ?>

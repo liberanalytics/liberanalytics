@@ -33,7 +33,6 @@
 
     foreach($posts as $post)
     {
-
         // Define the post name.
         $postName = $post['post_name'];
         
