@@ -100,8 +100,22 @@ $postMetaDesc = $laViewConverter->escAttr($post['long_desc']);
 				<section class="site-stack-start-mt">
 
 					<p class="site-mt site-font-std"> 
-						<span class="site-font-brand"></span>
+						<span class="site-font-brand">An</span> LLM-based search, as previously implemented on LiberAnalytics, consumes a request for data retrieval expressed
+						in natural language and derives search criteria based on a probabilistic interpretation of that request.
+						Vector-based search, by contrast, applies an embedding model to chunks of data to derive vector embeddings,
+						which represent the semantic content of each chunk as an ordered collection of floating-point numbers.
+						While a vector-based search also receives a user-supplied natural-language expression, the expression is transformed
+						into a vector embedding using the same embedding model. Mathematical comparisons between the search vector
+						and persisted chunk vectors then drive the retrieval of semantically relevant data.
 					</p>
+
+                    <p class="site-font-std">
+						In this case study, we will explore and exemplify the mechanics of vector search using cosine distance,
+						a metric derived from the angular similarity between two vectors. Other methods of vector comparison
+						include Euclidean distance, inner product, and Manhattan distance. We will use cosine distance to implement
+						vector-enabled post retrieval on liberanalytics.com. The goal is to demonstrate the underlying mechanics of
+						semantic data retrieval and what differentiates vector-based search from our previously implemented LLM-based search.
+                    </p>					
 
 				</section>
 		
